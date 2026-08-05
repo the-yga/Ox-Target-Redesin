@@ -1,0 +1,373 @@
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Unbounded:wght@200..900&display=swap');
+
+:root {
+  --ink: #eeffea;
+  --ink-dim: #b9e6b7;
+
+  --glass-fill: rgba(21, 34, 18, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.14);
+
+  --color-default: #63ec5f;
+  --color-hover: #8ffb8c;
+  --color-branch: #34d33c;
+  --color-branch-hover: #63ec5f;
+  --color-bg: rgba(21, 34, 18, 0.88);
+  --color-bg-hover: rgba(52, 211, 60, 0.14);
+  --green-glow: rgba(65, 211, 52, 0.4);
+  --green-glow-soft: rgba(70, 211, 52, 0.16);
+
+  --font-display: "Oswald", "Unbounded", sans-serif;
+  --font-mono: "IBM Plex Mono", "Unbounded", sans-serif;
+
+  --animation-duration: 0.5s;
+}
+
+body {
+  visibility: hidden;
+  user-select: none;
+  white-space: nowrap;
+  margin: 0;
+  overflow: hidden;
+}
+
+p {
+  margin: 0;
+}
+
+#options-wrapper {
+  position: absolute;
+  bottom: calc(50% + 6pt);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0;
+}
+
+#options-wrapper.preparing {
+  visibility: hidden;
+}
+
+#trunk {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  overflow: visible;
+}
+
+#trunk.preparing {
+  visibility: hidden;
+}
+
+#trunk line {
+  stroke: var(--color-branch);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  vector-effect: non-scaling-stroke;
+  will-change: stroke-dashoffset;
+  filter: drop-shadow(0 0 3px var(--green-glow-soft));
+}
+
+#trunk.animate line {
+  animation: drawTrunk var(--animation-duration) ease-out forwards;
+}
+
+@keyframes drawTrunk {
+  to { stroke-dashoffset: 0; }
+}
+
+#trunk-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--color-branch);
+  box-shadow: 0 0 10px var(--green-glow);
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 101;
+}
+
+#trunk-dot.animate {
+  animation: fadeInDot var(--animation-duration) ease-out forwards;
+}
+
+@keyframes fadeInDot {
+  to { opacity: 1; }
+}
+
+.option-row {
+  display: grid;
+  grid-template-columns: 1fr 0 1fr;
+  align-items: center;
+  position: relative;
+  pointer-events: auto;
+  min-height: 32pt;
+  margin: 4pt 0;
+  width: 100%;
+}
+
+.option-row-center {
+  width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.option-row-left {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.option-row-right {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.branch {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.branch-left {
+  flex-direction: row;
+}
+
+.branch-right {
+  flex-direction: row;
+}
+
+.branch-connector-wrapper {
+  width: 20pt;
+  height: 28pt;
+  overflow: visible;
+  flex-shrink: 0;
+  position: relative;
+}
+
+.branch-connector-wrapper-left {
+  clip-path: inset(0 1px -10pt 0);
+}
+
+.branch-connector-wrapper-right {
+  clip-path: inset(0 0 -10pt 1px);
+}
+
+/* SVG Branch connectors - curved paths */
+.branch-connector {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  display: block;
+}
+
+.branch-connector path {
+  fill: none;
+  stroke: var(--color-branch);
+  stroke-width: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke 0.3s ease;
+  vector-effect: non-scaling-stroke;
+  will-change: stroke-dashoffset;
+}
+
+.branch-connector path.animate {
+  animation: drawBranch var(--animation-duration) ease-out forwards;
+}
+
+@keyframes drawBranch {
+  to { stroke-dashoffset: 0; }
+}
+
+.option-container {
+  color: var(--ink);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  font-family: var(--font-mono);
+  background: var(--color-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  /* backdrop-filter: blur(14px) saturate(150%); */
+  border: 1px solid var(--glass-border);
+  border-radius: 8pt;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .6);
+  font-weight: 400;
+  line-height: 24pt;
+  height: 28pt;
+  width: max-content;
+  padding: 2pt 8pt;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateX(10pt);
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  will-change: opacity, transform;
+  contain: layout style;
+}
+
+.option-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--color-bg-hover);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  z-index: 0;
+}
+
+.option-container:hover::before {
+  opacity: 1;
+}
+
+.option-container:hover {
+  border-color: var(--color-hover);
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .65), 0 0 16px var(--green-glow-soft);
+}
+
+.option-container > * {
+  position: relative;
+  z-index: 1;
+}
+
+.option-container.animate {
+  animation: slideInLeft var(--animation-duration) ease-out forwards;
+}
+
+.branch-left .option-container {
+  flex-direction: row-reverse;
+  padding: 2pt 8pt;
+  transform: translateX(-10pt);
+}
+
+.branch-left .option-container.animate {
+  animation: slideInRight var(--animation-duration) ease-out forwards;
+}
+
+@keyframes slideInLeft {
+  0% { opacity: 0; transform: translateX(10pt); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  0% { opacity: 0; transform: translateX(-10pt); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+.option-container:hover {
+  transform: translateX(-3pt);
+}
+
+.branch-left .option-container:hover {
+  transform: translateX(3pt);
+}
+
+.branch:hover .branch-connector path {
+  stroke: var(--color-branch-hover);
+  filter: drop-shadow(0 0 4px var(--green-glow-soft));
+}
+
+/* Icon box */
+.option-icon {
+  width: 13pt;
+  height: 13pt;
+  margin: 0 6pt;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-default);
+  font-size: 8pt;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 4px var(--green-glow-soft));
+}
+
+.option-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: .02em;
+  padding: 0 3pt;
+  font-size: 8.5pt;
+  white-space: nowrap;
+  color: var(--ink-dim);
+}
+
+.option-container:hover .option-label {
+  color: var(--ink);
+}
+
+/* Single option (centered) */
+.option-row.single-option {
+  grid-template-columns: 1fr;
+  justify-items: center;
+}
+
+.option-row.single-option .branch-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.option-row.single-option .option-container {
+  background: var(--color-bg);
+  justify-content: center;
+  padding: 0 12pt;
+  width: max-content;
+  min-width: 100pt;
+  transform: translateY(5pt);
+}
+
+.option-row.single-option .option-container.animate {
+  animation: slideInUp var(--animation-duration) ease-out forwards;
+}
+
+@keyframes slideInUp {
+  0% { opacity: 0; transform: translateY(8pt); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.option-row.single-option .option-container:hover {
+  transform: translateY(-2pt);
+}
+
+/* Vertical connector for single/center items */
+.vertical-connector {
+  width: 2pt;
+  height: 5pt;
+  overflow: visible;
+}
+
+.vertical-connector line {
+  stroke: var(--color-branch);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  vector-effect: non-scaling-stroke;
+  will-change: stroke-dashoffset;
+}
+
+.vertical-connector line.animate {
+  animation: drawVertical var(--animation-duration) ease-out forwards;
+}
+
+@keyframes drawVertical {
+  to { stroke-dashoffset: 0; }
+}
